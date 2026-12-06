@@ -1,0 +1,30 @@
+/.bundle/
+/.yardoc
+/_yardoc/
+/coverage/
+/doc/
+/pkg/
+/spec/reports/
+/tmp/
+
+# rspec failure tracking
+.rspec_status
+
+# compiled native extension artifacts
+/lib/runtime_analysis/native_ext.*
+/lib/runtime_analysis/native_ext/
+/spec/build/
+/ext/runtime_analysis/runtime_analysis/
+/ext/**/*.o
+/ext/**/*.bundle
+/ext/**/*.so
+/ext/**/*.dSYM/
+/ext/**/Makefile
+/ext/**/mkmf.log
+*.gem
+
+# Per-run logs and stats of benchmark/suite_rounds.rb; the jsonl lines beside them carry the figures
+/benchmark/runs/suite-rounds/
+
+# mutant's record of past runs
+/.mutant/
