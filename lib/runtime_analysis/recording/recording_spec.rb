@@ -38,7 +38,7 @@ module RuntimeAnalysis
         described_class.close(configuration, logger, [__FILE__], described_class.unreported)
 
         pinned = described_class.runs(dir).fetch(Process.pid).sources
-        expect(pinned).to eq(__FILE__ => described_class.blob_id(File.binread(__FILE__)))
+        expect(pinned).to eq(__FILE__ => IO.popen(["git", "hash-object", __FILE__], &:read).strip)
       end
 
       it "closes a recording: says how many trees the run started, and when it was last seen recording" do
@@ -147,6 +147,11 @@ module RuntimeAnalysis
 
       it "identifies content as git does a blob" do
         expect(described_class.blob_id("hello\n")).to eq "ce013625030ba8dba906f756967f9e9ca394464a"
+      end
+
+      it "identifies content as the repository of a given id does" do
+        expect(described_class.blob_id("hello\n", like: "0" * 64))
+          .to eq "2cf8d83d9ee29543b34a87727421fdecb7e3f3a183d337639025de576db9ebb4"
       end
 
       it "answers the encoder of where an error was raised" do

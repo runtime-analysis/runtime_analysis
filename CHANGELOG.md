@@ -1,3 +1,8 @@
+## [1.0.1] - 2026-12-06
+
+- Pin a run's files with the hash its repository uses. A run records each file it wrapped a method in by its git blob id, and the tools read an older version of a file back from git by that id. The id was always SHA-1, so in a repository that hashes with SHA-256 git found none of them and every older version read as never stored. The recorder now hashes as the run's repository does, which the length of the run's commit id says, and with no commit it is SHA-1 as before. A recording made before this compares as it did
+- Pass the specs on Ruby 3.2 and 3.3. The JSON report's spec compared text, and the json those Rubies ship lays out an empty array across lines. The gem's output was right; the spec now checks what the JSON says and how it is indented
+
 ## [1.0.0] - 2026-11-28
 
 - Install on JRuby and TruffleRuby. `gem install` ran the extension's build on every Ruby, and on JRuby it failed there with mkmf's "Could not create Makefile". The build now does nothing on a Ruby that is not CRuby, which records with `config.mechanism = :pure` as before. RubyGems still runs `make` there, so the machine needs one. `ra` and `RUNTIME_ANALYSIS_ROOT` no longer ask for the C wrapper when `RUNTIME_ANALYSIS_MECHANISM` is unset, so they record on those Rubies too, and asking for the extension where there is none says to use `:pure` instead of to build it

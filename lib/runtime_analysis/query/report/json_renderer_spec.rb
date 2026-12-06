@@ -29,14 +29,11 @@ module RuntimeAnalysis
           ]
         end
 
-        it "writes the hash as indented JSON" do
-          expect(described_class.render(Document.new(title: "t"))).to eq <<~JSON.chomp
-            {
-              "title": "t",
-              "summary": null,
-              "blocks": []
-            }
-          JSON
+        it "writes indented JSON, leaving an empty array's layout to the json gem (multi-line before 2.9)" do
+          json = described_class.render(Document.new(title: "t"))
+
+          expect(JSON.parse(json)).to eq("title" => "t", "summary" => nil, "blocks" => [])
+          expect(json.lines.first(3)).to eq ["{\n", "  \"title\": \"t\",\n", "  \"summary\": null,\n"]
         end
       end
     end

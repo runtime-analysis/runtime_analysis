@@ -45,7 +45,7 @@ module RuntimeAnalysis
 
     def format_header = Format.header
 
-    def blob_id(content) = Blob.id(content)
+    def blob_id(content, like: nil) = Blob.id(content, like: like)
 
     def raise_ids = RaiseIds
   end

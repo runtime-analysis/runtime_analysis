@@ -321,11 +321,30 @@ module RuntimeAnalysis
           described_class.write(config, pid: 6)
         end
 
-        it "pins each recorded file to the id a SHA-1 git gives its content" do
+        it "pins each recorded file to the id git gives its content" do
           described_class.pin(config, [source], pid: 6)
 
-          git = IO.popen({ "GIT_DEFAULT_HASH" => "sha1" }, ["git", "hash-object", source], chdir: dir, &:read).strip
+          git = IO.popen(["git", "hash-object", source], &:read).strip
           expect(described_class.read_all(dir)[6].sources).to eq(source => git)
+        end
+
+        it "pins with SHA-256 for a run in a repository that hashes with it, so git can find the file by its id" do
+          repository = File.join(dir, "sha256")
+          git = ->(*command) { IO.popen(["git", "-C", repository, *command], &:read).strip }
+          system("git", "init", "--quiet", "--object-format=sha256", repository, exception: true)
+          git.call("-c", "user.name=Dev", "-c", "user.email=dev@example.com", "commit", "--quiet", "--allow-empty",
+                   "--message", "Start")
+          Dir.chdir(repository) { described_class.write(config, pid: 7) }
+          described_class.pin(config, [source], pid: 7)
+
+          expect(described_class.read_all(dir)[7].sources).to eq(source => git.call("hash-object", source))
+        end
+
+        it "pins with SHA-1 onto a manifest that names no commit" do
+          File.write(File.join(dir, "run.8.json"), '{"pid":8}')
+          described_class.pin(config, [source], pid: 8)
+
+          expect(described_class.read_all(dir)[8].sources).to eq(source => Blob.id(File.binread(source)))
         end
 
         it "leaves out a file it cannot read" do

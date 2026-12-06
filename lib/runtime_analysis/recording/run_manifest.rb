@@ -50,7 +50,7 @@ module RuntimeAnalysis
       end
 
       def pin(config, files, pid: Process.pid)
-        add(config, pid, "sources" => blobs(files))
+        change(config, pid) { |said| { "sources" => blobs(files, said["git_sha"]) } }
       end
 
       def seen(config, tally, pid: Process.pid, now: Time.now)
@@ -61,9 +61,12 @@ module RuntimeAnalysis
         add(config, pid, "never_wrapped" => { "count" => methods.size, "methods" => methods.first(LISTED) })
       end
 
-      def add(config, pid, fields)
+      def add(config, pid, fields) = change(config, pid) { fields }
+
+      def change(config, pid)
         file = path(config.recording_dir, pid)
-        replace(file, JSON.generate(said(config, file, pid).merge(fields)))
+        said = said(config, file, pid)
+        replace(file, JSON.generate(said.merge(yield(said))))
       rescue SystemCallError, Errors.unreadable_json
         nil
       end
@@ -79,8 +82,8 @@ module RuntimeAnalysis
         File.rename("#{file}.new", file)
       end
 
-      def blobs(files)
-        files.filter_map { |source| (blob = SourceBlob.of(source)) && [source, blob] }
+      def blobs(files, commit)
+        files.filter_map { |source| (blob = SourceBlob.of(source, like: commit)) && [source, blob] }
       end
 
       def run(**fields) = Run.new(**fields)

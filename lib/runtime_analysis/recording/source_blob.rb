@@ -9,9 +9,9 @@ module RuntimeAnalysis
     module SourceBlob
       module_function
 
-      def of(path)
+      def of(path, like:)
         content = File.binread(path)
-        Blob.id(content)
+        Blob.id(content, like: like)
       rescue SystemCallError
         nil
       end
