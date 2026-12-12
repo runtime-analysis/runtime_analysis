@@ -293,6 +293,13 @@ module RuntimeAnalysis
             expect(asked).to eq "rerun spec/shelf_spec.rb\nrerun spec/a_spec.rb\n"
             expect(clicked).to include("ra: recording 2 spec files", "ra: 3 examples, 0 failures")
           end
+
+          it "does nothing, and says nothing, when Neovim 0.10 runs the count of a method no example reached" do
+            clicked = click("", [])
+
+            expect(clicked).to include("LISTED \n", "WINDOW \n", "SAID \n")
+            expect(asked).to eq ""
+          end
         end
 
         describe "finding ra for a project" do

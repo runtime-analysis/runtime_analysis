@@ -36,6 +36,9 @@ end
 
 vim.lsp.commands["runtime_analysis.showExamples"] = M.show_examples
 vim.lsp.commands["runtime_analysis.runSpecs"] = M.run_specs
+-- The count over a method no example reached has nothing to run and is sent with an empty id.
+-- Neovim 0.10 runs it all the same and, with no answer here, says the server does not support it.
+vim.lsp.commands[""] = function() end
 
 -- Draws the lenses in a buffer and keeps them current as it changes and as new recordings land.
 function M.enable(bufnr)

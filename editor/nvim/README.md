@@ -94,7 +94,7 @@ Above each recorded method, with the Pro build of `ra`, two code lenses: `9 exam
 and `▶ Record again`. Put the cursor on the method's line and run `vim.lsp.codelens.run()`, mapped to
 a key of your choosing, then pick one. The count puts those examples in the quickfix list. **Record
 again** runs `ra rerun` on each spec file they are in. A method that ran but no example reached
-shows its count alone.
+shows its count alone, and running it does nothing.
 
 ```lua
 require("runtime_analysis.inline").setup({

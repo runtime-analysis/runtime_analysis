@@ -1,3 +1,7 @@
+## [1.0.2] - 2026-12-12
+
+- Do nothing when Neovim 0.10 runs the count above a method that ran but no example reached. That code lens has nothing to run and `ra lsp` sends it with an empty command. Neovim 0.10 ran it all the same and, with nothing in the plugin to answer, said the server does not support the command. The plugin now answers it and says nothing. A configuration that draws the lenses by hand, without the plugin, needs the one line the install page adds: `vim.lsp.commands[""] = function() end`
+
 ## [1.0.1] - 2026-12-06
 
 - Pin a run's files with the hash its repository uses. A run records each file it wrapped a method in by its git blob id, and the tools read an older version of a file back from git by that id. The id was always SHA-1, so in a repository that hashes with SHA-256 git found none of them and every older version read as never stored. The recorder now hashes as the run's repository does, which the length of the run's commit id says, and with no commit it is SHA-1 as before. A recording made before this compares as it did
